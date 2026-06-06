@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ace AI Study</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0b0f1a;
+color:white;
+}
+
+.header{
+text-align:center;
+padding:20px;
+}
+
+.screen{display:none;padding:15px;}
+.active{display:block;}
+
+.btn{
+width:100%;
+padding:12px;
+margin:8px 0;
+border:none;
+border-radius:10px;
+background:linear-gradient(45deg,#6a5acd,#00d4ff);
+color:white;
+font-weight:bold;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+padding:12px;
+margin:10px 0;
+border-radius:12px;
+}
+
+input,textarea,select{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:8px;
+border:none;
+}
+
+.small{
+opacity:0.7;
+font-size:12px;
+}
+
+.ad{
+margin:15px 0;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h1>Ace</h1>
+<p>AI-powered adaptive learning system</p>
+</div>
+
+<!-- ADS TOP -->
+<div class="ad">
+<ins class="adsbygoogle"
+style="display:block"
+data-ad-client="ca-pub-XXXXXXXX"
+data-ad-slot="1111111111"
+data-ad-format="auto"></ins>
+<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+
+<div class="card">
+XP: <span id="xp">0</span> |
+Level: <span id="level">1</span> |
+Streak: <span id="streak">0</span>
+</div>
+
+<button class="btn" onclick="show('tutor')">AI Tutor</button>
+<button class="btn" onclick="show('quiz')">AI Quiz</button>
+<button class="btn" onclick="show('flash')">Flashcards</button>
+<button class="btn" onclick="show('premium')">Premium</button>
+<button class="btn" onclick="show('pro')">Pro AI Tutor</button>
+
+</div>
+
+<!-- TUTOR -->
+<div id="tutor" class="screen">
+<h2>AI Tutor</h2>
+
+<select id="subject">
+<option>Math</option>
+<option>English</option>
+<option>Physics</option>
+<option>Chemistry</option>
+<option>Biology</option>
+<option>History</option>
+</select>
+
+<textarea id="question" placeholder="Ask anything..."></textarea>
+
+<button class="btn" onclick="askAI()">Ask AI</button>
+
+<div id="answer" class="card"></div>
+
+<button class="btn" onclick="addXP()">+10 XP (simulate study)</button>
+<button class="btn" onclick="show('home')">Back</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+<h2>AI Quiz Generator</h2>
+
+<input id="topic" placeholder="Topic">
+
+<button class="btn" onclick="generateQuiz()">Generate</button>
+
+<div id="quizOut" class="card"></div>
+
+<button class="btn" onclick="addXP()">+20 XP</button>
+<button class="btn" onclick="show('home')">Back</button>
+</div>
+
+<!-- FLASH -->
+<div id="flash" class="screen">
+<h2>Flashcards</h2>
+
+<input id="flashTopic" placeholder="Topic">
+
+<button class="btn" onclick="generateFlash()">Generate</button>
+
+<div id="flashOut" class="card"></div>
+
+<button class="btn" onclick="addXP()">+15 XP</button>
+<button class="btn" onclick="show('home')">Back</button>
+</div>
+
+<!-- PREMIUM -->
+<div id="premium" class="screen">
+<h2>Premium</h2>
+<div class="card">No ads + unlimited study + smart AI mode</div>
+<button class="btn">Upgrade $9.99</button>
+<button class="btn" onclick="show('home')">Back</button>
+</div>
+
+<!-- PRO -->
+<div id="pro" class="screen">
+<h2>Pro AI Tutor</h2>
+<div class="card">Full AI tutor + exam mode + analytics</div>
+<button class="btn">Upgrade $13.99</button>
+<button class="btn" onclick="show('home')">Back</button>
+</div>
+
+<!-- ADS MID -->
+<div class="ad">
+<ins class="adsbygoogle"
+style="display:block"
+data-ad-client="ca-pub-XXXXXXXX"
+data-ad-slot="2222222222"
+data-ad-format="auto"></ins>
+<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+</div>
+
+<script>
+const API_KEY = "PASTE_GEMINI_KEY";
+
+let xp = localStorage.getItem("xp") || 0;
+let streak = localStorage.getItem("streak") || 0;
+
+function updateUI(){
+document.getElementById("xp").innerText = xp;
+document.getElementById("level").innerText = Math.floor(xp/100)+1;
+document.getElementById("streak").innerText = streak;
+}
+updateUI();
+
+function show(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function addXP(amount=10){
+xp = Number(xp) + amount;
+localStorage.setItem("xp", xp);
+updateUI();
+}
+
+async function askAI(){
+let subject = document.getElementById("subject").value;
+let q = document.getElementById("question").value;
+
+let prompt = "You are an expert tutor in " + subject + ". Explain step by step:\n" + q;
+
+let res = await fetch(
+"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + API_KEY,
+{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+}
+);
+
+let data = await res.json();
+document.getElementById("answer").innerText =
+data.candidates[0].content.parts[0].text;
+
+addXP(10);
+}
+
+async function generateQuiz(){
+let topic = document.getElementById("topic").value;
+
+let prompt = "Create 5 exam questions with answers on: " + topic;
+
+let res = await fetch(
+"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + API_KEY,
+{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+}
+);
+
+let data = await res.json();
+document.getElementById("quizOut").innerText =
+data.candidates[0].content.parts[0].text;
+
+addXP(20);
+}
+
+async function generateFlash(){
+let topic = document.getElementById("flashTopic").value;
+
+let prompt = "Create flashcards Q/A format for: " + topic;
+
+let res = await fetch(
+"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + API_KEY,
+{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+}
+);
+
+let data = await res.json();
+document.getElementById("flashOut").innerText =
+data.candidates[0].content.parts[0].text;
+
+addXP(15);
+}
+</script>
+
+</body>
+</html>
